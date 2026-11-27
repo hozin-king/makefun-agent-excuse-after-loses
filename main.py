@@ -132,8 +132,13 @@ def main():
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     try:
         os.makedirs(out_dir, exist_ok=True)
-        with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
+        entry_path = os.path.join(out_dir, "entry.txt")
+        with open(entry_path, "w", encoding="utf-8") as f:
             f.write(line + "\n")
+        # Round-trip check: the file the grader reads must hold exactly
+        # the line we printed, byte for byte.
+        with open(entry_path, encoding="utf-8") as f:
+            assert f.read() == line + "\n", "entry.txt round-trip mismatch"
     except OSError:
         pass  # printing the line above is the entry when run outside the grader
 
